@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-edition="standalone">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>可交互星球</title>
+<link rel="stylesheet" href="styles/globe.css">
+<link rel="stylesheet" href="styles/studio.css">
+<link rel="stylesheet" href="styles/flat-studio.css">
+<script src="src/studio/published-looks.js"></script>
+<script src="src/studio/storage.js"></script>
+<script src="src/studio/profile.js"></script>
+<script src="src/globe/workspace.js"></script><link rel="stylesheet" href="styles/globe-2.css">
+<style id="particleTextCss" media="not all">@layer textOnly {
+  :is(#materialPanel,#moonTunePanel,#lightRoom), :is(#materialPanel,#moonTunePanel,#lightRoom) * {
+    scrollbar-width: none !important;
+  }
+  :is(#materialPanel,#moonTunePanel,#lightRoom)::-webkit-scrollbar,
+  :is(#materialPanel,#moonTunePanel,#lightRoom) *::-webkit-scrollbar {display:none !important}
+  body *:not(canvas, img, video, option), body *::before, body *::after {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  canvas, img, iframe, video {border: 0 !important; box-shadow: none !important}
+  button, select, input, summary {font-family: inherit !important; color: #e8e7e3 !important}
+  button, select, input, label, summary, output, h1, h2, h3 {
+    text-shadow: 0 1px 2px #000, 0 0 3px #000 !important;
+  }
+  input, select, summary {appearance: none !important}
+  select, summary, button {cursor: pointer}
+  select option {color: #eee; background-color: #181818}
+  :is(button, input, select, summary):focus-visible,
+  button:hover, summary:hover {text-decoration: underline !important; text-underline-offset: .25em}
+  button.on, button[aria-pressed="true"], summary, output {font-weight: 650 !important}
+  button:disabled, input:disabled {opacity:.48}
+  button svg, .dock svg, .caret, button i, .legend i, .meter, summary::marker {display: none !important}
+  summary {list-style: none}
+  summary::-webkit-details-marker {display:none}
+  .topright button::before, .topright button::after, .dock button::before, .dock button::after,
+  .edge-handle::before, .edge-handle::after {content:none !important}
+  .text-control-label {display:inline !important; font:inherit; white-space:nowrap; pointer-events:none}
+  .dock .tool span, .dock .act span {display:inline !important}
+  .chip, .dock .tool, .dock .act {width:auto !important; min-width:2em; padding-inline:.5em !important}
+  input[type=checkbox], input[type=radio] {width:2.6em !important; height:1.6em !important; cursor:pointer; text-align:center}
+  input[type=checkbox]::before {content:'关' !important}
+  input[type=checkbox]:checked::before {content:'开' !important}
+  html[lang=en] input[type=checkbox]::before {content:'Off' !important}
+  html[lang=en] input[type=checkbox]:checked::before {content:'On' !important}
+  input[type=radio]:not(#planetMenu input)::before {content:'可选' !important}
+  input[type=radio]:not(#planetMenu input):checked::before {content:'已选' !important}
+  #planetMenu input[type=radio] {appearance:auto!important;width:1em!important;height:1em!important}
+  html[lang=en] input[type=radio]:not(#planetMenu input)::before {content:'○' !important}
+  html[lang=en] input[type=radio]:not(#planetMenu input):checked::before {content:'●' !important}
+  .text-range-original, .text-range-output {display:none !important}
+  input.text-range-value {width:5.4em !important; font:inherit; text-align:right; font-variant-numeric:tabular-nums}
+  input[type=number]::-webkit-inner-spin-button {appearance:none}
+  .moon-slider {grid-template-columns:minmax(7em,1fr) auto !important}
+  .text-color {position:relative;display:inline-flex;min-width:5em;align-items:center;cursor:pointer}
+  .text-color input[type=color] {position:absolute;inset:0;width:100% !important;height:100% !important;opacity:0}
+  .swatches {flex-wrap:wrap}
+  .color-pick {width:auto !important;overflow:visible !important}
+  .swatches button {width:auto !important;height:auto !important;font-size:11px}
+}
+</style></head>
+<body>
+<template id="planetApplication">
+<div id="crystalViewport" aria-hidden="true"></div>
+<script src="src/crystal/framing.js"></script>
+<template id="crystalOpeningMedia"><video muted playsinline preload="auto" poster="assets/opening/xilan-poster.webp" src="assets/opening/xilan-orbit.mp4"></video></template>
+<script src="src/globe/opening.js"></script>
+<canvas id="stage"></canvas>
+<script src="src/globe/grains.js"></script>
+
+<button class="edge-handle settings-handle" aria-label="显示设置" aria-controls="settingsTools"></button>
+<div class="topright" id="settingsTools" role="group" aria-label="设置工具">
+  <button class="chip material-toggle" id="btnMaterial" title="设置" aria-label="设置" aria-expanded="false" aria-controls="materialPanel">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 3 .5-1h3l.5 2 2 .9 1.8-.7 2.1 2.1-.8 1.9.9 2 2 .5v3l-2 .5-.9 2 .8 1.8-2.1 2.1-1.8-.8-2 .9-.5 2h-3l-.5-2-2-.9-1.8.8-2.1-2.1.8-1.8-.9-2-2-.5v-3l2-.5.9-2-.8-1.9 2.1-2.1 1.8.7 2-.9z"/><circle cx="12" cy="12" r="3.2"/></svg>
+  </button>
+  <button class="chip planet-chip" id="planetStyle" type="button" popovertarget="planetMenu" aria-label="星球样式，粒子星球" title="切换星球样式"><span>粒子</span><span class="caret" aria-hidden="true"></span></button>
+  <div class="planet-menu" id="planetMenu" popover="auto" role="radiogroup" aria-label="星球样式">
+    <label><input type="radio" name="earth-style" value="flat">纯色星球</label>
+    <label><input type="radio" name="earth-style" value="crystal">水晶星球</label>
+    <label><input type="radio" name="earth-style" value="particles" checked>粒子星球</label>
+  </div>
+</div>
+<button class="edge-handle top-handle" aria-label="显示顶部控件" aria-controls="viewTools"></button>
+<div class="topright" id="viewTools" role="group" aria-label="星球视图">
+  <button class="chip" id="moonTune" type="button" aria-label="卫星调校" title="卫星调校" aria-controls="moonTunePanel" aria-expanded="false">卫星</button>
+  <button class="chip share" id="btnShare" title="复制邀请链接"><i></i><span id="shareTxt">共享</span></button>
+
+  <button class="chip on" id="btnLabels" title="显示国家名称"><i></i>国名</button>
+  <button class="chip on" id="btnGrid" title="显示经纬网">经纬</button>
+  <button class="chip" id="btnSpin" title="自动旋转"><i></i>自转</button>
+  <button class="chip" id="btnReset" title="复位视角 (R)">复位</button>
+</div>
+
+<section class="material-panel" id="materialPanel" aria-labelledby="materialTitle" hidden>
+  <header><h2 id="materialTitle">设置</h2><button type="button" id="closeMaterial" aria-label="关闭设置">×</button></header>
+  <div id="materialSliders" class="material-sliders">
+    <button id="restoreMoonTune" type="button" hidden>显示卫星调校入口</button>
+    <details class="setting-group" id="grainSettings" open><summary>粒子效果</summary>
+      <div id="optionalEffects">
+        <label class="fx-switch"><span>国界留白</span><input type="checkbox" data-effect="border" checked></label>
+        <div class="border-width"><label for="borderWidth">留白总宽</label><input id="borderWidth" type="range" min="0" max="160" value="48"><input id="borderNumber" type="number" aria-label="留白总宽，千米" min="0" max="160" value="48"><span>km</span></div>
+        <label class="fx-switch"><span>全黑海洋</span><input type="checkbox" data-effect="ocean" checked></label>
+        <label class="fx-switch"><span>Gather 风散</span><input type="checkbox" data-effect="wind" checked></label>
+        <label class="wind-power" for="windPower">风散强度<input id="windPower" type="range" min="0" max="100" value="80"><output for="windPower">80%</output></label>
+        <button type="button" id="classicEffects">关闭三项，回到第一版</button>
+      </div>
+      <div id="flatMapOptions" hidden></div><label for="grain-density">粒子密度<input type="range" id="grain-density" min="15" max="100" value="72"><output for="grain-density">72%</output></label>
+      <label for="grain-drift">散开幅度<input type="range" id="grain-drift" min="0" max="100" value="55"><output for="grain-drift">55%</output></label>
+      <label for="grain-gather">回聚速度<input type="range" id="grain-gather" min="0" max="100" value="60"><output for="grain-gather">60%</output></label>
+      <button type="button" id="openArchive" hidden>示例作品档案</button>
+      <button type="button" id="replayGrains">散开再聚拢</button> <button type="button" id="resetMap">恢复初始值</button> <button type="button" id="copyMap">复制参数</button>
+    </details>
+    <details class="setting-group" id="renderSettings"><summary>渲染设置</summary>
+      <label>帧率上限 <span><input id="frameLimit" type="number" min="1" max="240" step="1" value="240"> FPS</span></label>
+      <label>像素精度 <select id="pixelScale"><option value="0">自动</option><option value="50">50%</option><option value="75">75%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label>
+      <label>抗锯齿 <select id="antiAlias"><option value="off">关闭</option><option value="fxaa">FXAA · 快速平滑</option><option value="ssaa">SSAA · 2×2 采样</option></select></label>
+      <label>转动时降低精度 <input id="motionScale" type="checkbox" checked></label>
+      <output id="renderPixels"></output>
+      <output id="renderAdapter" hidden></output>
+    </details>
+  </div>
+</section>
+
+<button class="edge-handle bottom-handle" aria-label="显示绘图工具" aria-controls="dock"></button>
+<div class="dock" id="dock" role="group" aria-label="绘图工具">
+    <button class="tool on" data-tool="hand" title="鼠标 (H) · 单击点亮，双击标注，拖陆地展开区域星图，拖海洋或右键旋转">
+      <svg viewBox="0 0 24 24"><path d="m5 3 14 10-7 1.2-3.5 6.2z"/></svg><span>鼠标</span>
+    </button>
+    <button class="tool" data-tool="brush" aria-controls="brushOptions" title="画笔 (B)">
+      <svg viewBox="0 0 24 24"><path d="M4 20l1-4.2 9.4-9.4 3.2 3.2L8.2 19 4 20z"/><path d="M14.4 6.4l3.2 3.2"/></svg>
+      <span>画笔</span>
+    </button>
+    <button class="tool" data-tool="eraser" title="橡皮 (E)">
+      <svg viewBox="0 0 24 24"><path d="M7 19h11"/><path d="M9.5 17.5L5 13l8-8 4.5 4.5-8 8z"/></svg>
+      <span>橡皮</span>
+    </button>
+    <button class="tool" data-tool="fill" title="给国家填色 (G)">
+      <svg viewBox="0 0 24 24"><path d="M5 11.5l5.5-5.5 6 6-5.5 5.5z"/><path d="M11 4.5V3"/><path d="M19.5 15.2c0 1.5 1.4 1.5 1.4 0 0-1-.7-2-.7-2s-.7 1-.7 2z"/></svg>
+      <span>填色</span>
+    </button>
+  <div id="brushOptions" role="group" aria-label="画笔选项" hidden>
+  <label class="brush-kind">笔触<select id="brushKind"><option value="ink">墨线</option><option value="grain">原版粒子笔</option><option value="engrave">玻璃刻痕</option><option value="metal">金属镶线</option><option value="fiber">导光纤维</option></select></label>
+  <div class="group">
+    <div class="swatches" id="swatches"></div>
+    <label class="color-pick" title="自定义颜色">
+      <input type="color" id="customColor" value="#ff5470">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </label>
+  </div>
+
+  <div class="group size">
+    <svg viewBox="0 0 24 24" class="sz-icon"><circle cx="12" cy="12" r="7.2"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg>
+    <input type="range" id="size" min="1" max="42" value="7" aria-label="画笔粗细">
+    <span class="sz-val" id="sizeVal">7</span>
+    <button class="act taper on" id="btnTaper" title="笔锋：有压感笔按力度，没有就按速度">
+      <svg viewBox="0 0 24 24"><path d="M4 18.5c4.5 0 4-13 15-13"/><path d="M4 15.5c3.2 0 3-10 15-10"/></svg>
+    </button>
+  </div>
+
+  </div>
+    <button class="act danger" id="btnClear" title="清空所有涂鸦与填色">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 13h10l1-13"/></svg><span>删除</span>
+    </button>
+    <button class="act" id="btnSave" aria-haspopup="dialog" title="截图与录制">
+      <svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.2"/></svg><span>截图</span>
+    </button>
+</div>
+
+<dialog id="capturePanel" aria-labelledby="captureTitle">
+  <header><h2 id="captureTitle">截图与录制</h2><button id="captureClose" aria-label="关闭">×</button></header>
+  <button id="capturePng">保存 PNG 截图</button>
+  <label>录制内容<select id="captureMode"><option value="orbit">自动转一圈</option><option value="live">记录我的操作</option></select></label>
+  <label>录制帧率<select id="captureFps"><option value="30">30 FPS</option><option value="60">60 FPS</option></select></label>
+  <label>录制时长<span><input id="captureSeconds" type="number" required min="1" max="600" step="0.01"> 秒</span></label>
+  <button id="captureStart">开始录制</button>
+  <output id="captureStatus" aria-live="polite"></output><a id="captureDownload" hidden>下载上次录制</a>
+</dialog>
+<button id="captureStop" hidden>停止并保存</button>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+
+
+<template id="mix-style"><link rel="stylesheet" href="styles/synth.css"></template><script src="src/music/mixer.js"></script><script src="src/music/globe-panel.js"></script><script src="data/world.js"></script>
+<script src="src/geo/map-profile.js"></script>
+
+<script src="data/border-detail.js"></script><script src="src/geo/coastlines.js"></script>
+<script src="data/crystal-topology.js"></script>
+<script src="src/geo/regions.js"></script>
+<script src="src/globe/light-room.js"></script>
+<script src="src/globe/mark-light.js"></script>
+<script src="src/globe/capture.js"></script>
+<script src="src/globe/renderer.js"></script>
+
+<script src="vendor/zzfx.js"></script><script src="assets/music/presets.js"></script><script src="src/music/settings.js"></script><script src="src/music/synth-standalone.js"></script><script src="assets/catalog.js"></script><script src="src/globe/particle-orbit.js"></script>
+<script src="src/globe/satellite.js"></script><script src="src/crystal/document.js"></script>
+<script src="src/globe/switch-style.js"></script><script src="src/globe/text-controls.js"></script><script src="src/studio/ui.js"></script>
+<script src="src/studio/english.js"></script><script src="src/studio/language.js"></script>
+</template>
+<script src="src/studio/overview.js"></script>
+</body>
+</html>

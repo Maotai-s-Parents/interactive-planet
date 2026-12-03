@@ -1,0 +1,126 @@
+html[data-studio-style="flat"] {
+  --paper: #ede6d6;
+  --ink: #262920;
+  --muted: #57594c;
+  --rule: #bcb9a8;
+  --field: #f8f4e8;
+  --active: #cba689;
+  --save: #b6c5ae;
+  --accent-ink: #22281f;
+  --ribbon-height: 48px;
+  --flat-font: "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+}
+html[data-studio-style="flat"] {
+  & #dock {
+    left: 0; right: 0; bottom: 0; margin: 0 auto;
+    width: max-content; max-width: 100%; box-sizing: border-box;
+    height: auto; gap: 0; border: 0; border-radius: 0;
+    padding: 0;
+    background: transparent; visibility: visible; opacity: 1;
+    pointer-events: none; box-shadow: none; backdrop-filter: none;
+    z-index: 45;
+  }
+  & #dock:is(.revealed,:has(:focus-visible)) {pointer-events: auto}
+  & :is(#dock,#settingsTools,#viewTools) > button::before {content: none}
+  /* The button travels past its resting position. Extend its own colour
+     towards the screen edge, including on active tools and the save button. */
+  & :is(#dock,#settingsTools,#viewTools) > button {
+    clip-path: none; overflow: visible;
+    transition: translate 360ms cubic-bezier(.42,0,.78,.55);
+  }
+  & :is(#dock,#settingsTools,#viewTools):is(.revealed,:has(:focus-visible)) > button {
+    transition: translate 640ms cubic-bezier(.23,.82,.3,1.23) var(--enter-delay,0ms);
+  }
+  & :is(#dock,#settingsTools,#viewTools) > button::after {
+    content: ""; position: absolute; inset: auto 0 calc(100% - 1px);
+    height: 100%; background: inherit; border-radius: 0; opacity: 1;
+    transition: none; pointer-events: none;
+  }
+  & #dock > button::after {inset: calc(100% - 1px) 0 auto}
+  & #dock > button {
+    flex: 0 1 auto; display: flex; flex-direction: row; gap: 7px;
+    box-sizing: border-box; height: calc(var(--ribbon-height) + env(safe-area-inset-bottom)); width: clamp(53px,7vw,89px); min-width: 0;
+    margin: 0; padding: 0 4px env(safe-area-inset-bottom); border: 0; border-radius: 0;
+    background: var(--paper); color: var(--ink);
+    font: 550 13px/1 var(--flat-font); white-space: nowrap; letter-spacing: .025em;
+    box-shadow: none; backdrop-filter: none; transform: none;
+  }
+  & #dock > button > svg {width: 17px; height: 17px; stroke: currentColor; fill: none}
+  & #dock > button.on {background: var(--active); color: var(--accent-ink)}
+  & #dock > #studioSave {background: var(--save); color: var(--accent-ink); font-weight: 700}
+  & #dock > button:hover {filter: brightness(.92)}
+  & :is(#dock,#settingsTools,#viewTools) :is(button,a):focus-visible {
+    outline: 2px solid currentColor; outline-offset: -4px;
+  }
+  & #settingsTools {top: 0; left: 0; right: auto; gap: 0}
+  & #viewTools {
+    top: 0; right: 0; left: auto; gap: 0; flex-wrap: nowrap;
+    max-width: calc(100vw - 48px - env(safe-area-inset-left));
+  }
+  &[data-overview-style] #viewTools {max-width: calc(100vw - 96px - env(safe-area-inset-left))}
+  & :is(#settingsTools,#viewTools) > .chip {
+    box-sizing: border-box; flex: 0 1 auto; width: 48px; min-width: 0;
+    height: calc(40px + env(safe-area-inset-top));
+    margin: 0; padding: env(safe-area-inset-top) 0 0; transform: none;
+  }
+  & #settingsTools #btnMaterial {
+    display: inline-flex !important; width: calc(48px + env(safe-area-inset-left)); padding-left: env(safe-area-inset-left);
+  }
+  & #viewTools #btnReset {width: calc(48px + env(safe-area-inset-right)); padding-right: env(safe-area-inset-right)}
+  & #settingsTools #btnMaterial svg {width: 18px; height: 18px; stroke: currentColor}
+  & .flat-front-setting {color: var(--ink)}
+  &[data-studio="front"] #materialSliders > :not(.flat-front-setting) {display: none !important}
+  & #materialSliders > a.flat-front-setting {display: block; padding: 8px 2px}
+  & :is(#settingsTools,#viewTools) > .chip {
+    background: var(--paper); color: var(--ink); text-shadow: none; box-shadow: none;
+    border: none; border-radius: 0; backdrop-filter: none;
+  }
+  & :is(#settingsTools,#viewTools) > .chip.on {background: var(--active); color: var(--accent-ink)}
+  & :is(#materialPanel,#moonTunePanel,#capturePanel,#brushOptions) {
+    color-scheme: light; font-family: var(--flat-font); color: var(--ink);
+    background: var(--paper); border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none;
+    scrollbar-width: none;
+  }
+  & #materialPanel {
+    left: 0; right: auto;
+    top: calc(40px + env(safe-area-inset-top)); bottom: auto;
+    width: min(330px,100vw); box-sizing: border-box;
+    max-height: calc(100dvh - 116px);
+  }
+  & #materialPanel #studioNav, & #moonTunePanel footer {gap: 0}
+  & .flat-map-actions {display: flex; gap: 0; flex-wrap: wrap; padding-block: 5px}
+  & #materialPanel .flat-map-actions > button {margin: 0; padding: 6px 8px}
+  & #settingsTools:has(#btnMaterial[aria-expanded=true]) > button {
+    translate: 0 0; clip-path: none; pointer-events: auto;
+  }
+  & .settings-handle {left: 0; top: 0}
+  & .top-handle {right: 0; top: 0}
+  & .bottom-handle {bottom: 0}
+  & :is(.settings-handle,.top-handle,.bottom-handle) {
+    width: 52px; height: 16px; border: 0; border-radius: 0;
+    background: transparent; box-shadow: none; backdrop-filter: none;
+  }
+  & :is(.settings-handle,.top-handle,.bottom-handle)::after {border-radius: 0; background: var(--paper)}
+  & :is(.settings-handle,.top-handle)::after {inset: 0 0 auto; height: 4px}
+  & .bottom-handle::after {inset: auto 0 0; height: 4px}
+  & :is(#materialPanel,#moonTunePanel,#capturePanel) :is(h2,h3,summary,label,button,a,output,small,span) {
+    color: var(--ink); text-shadow: none;
+  }
+  & :is(#materialPanel,#moonTunePanel,#capturePanel,#brushOptions) :is(button,select,input[type=number]) {
+    background: var(--field); color: var(--ink); border: 0; border-radius: 0; box-shadow: none;
+  }
+  & :is(#materialPanel,#moonTunePanel,#capturePanel) :is(details,header,footer) {border-color: var(--rule)}
+  & :is(#materialPanel,#moonTunePanel,#capturePanel,#brushOptions) input {accent-color: var(--ink)}
+  & #materialPanel #studioNav {color: var(--ink); text-shadow: none}
+  & #materialPanel #studioNav details > div {background: var(--paper)}
+  & #materialPanel #studioNav button {padding: 4px 6px}
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-studio-style="flat"] :is(#dock,#settingsTools,#viewTools) > :is(button,#brushOptions) {
+    transition: none !important;
+  }
+}
+@media (max-width: 720px) {
+  html[data-studio-style="flat"] #dock > button {width: min(13.55vw,65px); flex-direction: column; gap: 3px; font-size: 11px}
+}
+

@@ -1,0 +1,128 @@
+html[data-workspace=front]:not([data-studio]) label:has(#material-sky){display:none!important}
+    html[data-workspace=visual] #publish-visual{font-weight:700;color:#beeaff}
+    #viewer-play{padding:5px 12px;border:1px solid #c5eaff55;border-radius:8px;color:#c5eaff;margin:0 0 6px}
+    /* The local user interface sits over both near-black sky and bright facets. */
+html[data-workspace="front"] {
+  --viewer-font:ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;
+  --scroll-thumb:#698195;
+  --scroll-track:#1b2634;
+  & :is(.material-sliders,#materialPanel,#capturePanel,select) {
+    color-scheme:dark;scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin;
+  }
+  & #viewTools>.chip {
+    width:auto;flex:0 0 auto;height:auto;
+    padding:clamp(6px,calc((var(--control-width) - 2em - 2px)/2),12px);
+    line-height:1;
+  }
+  & body, & body * {
+    font-family:var(--viewer-font)!important;
+    font-weight:700!important;
+  }
+  & :is(.topright,html:not([data-studio]) .dock)>button,
+  & :is(#materialPanel,#capturePanel,#brushOptions) {
+    --rim:2px;
+    border-color:rgba(205,230,252,.13);
+    box-shadow:inset 0 1px 2px #fff3,inset 1px 2px 4px #d8f2ff14,
+      inset 0 -2px 3px #030b2080,0 3px 12px #020a194d;
+  }
+  & :is(.topright,html:not([data-studio]) .dock)>button.on {
+    box-shadow:inset 0 1px 2px #e1fcff70,inset 0 -2px 3px #20557166,0 2px 12px #79ddff29;
+  }
+  & :is(#materialPanel,#capturePanel,#brushOptions) {
+    --rim:2px;
+    isolation:isolate;
+    background:linear-gradient(147deg,#c9eaff24,transparent 35%,#c0def915),rgba(13,23,38,.77);
+    box-shadow:inset 1px 2px 5px #e3f7ff26,inset -1px -2px 5px #03102288,0 10px 32px #02091666;
+  }
+  & :is(.topright,html:not([data-studio]) .dock)>button::before,
+  & :is(#materialPanel,#capturePanel,#brushOptions)::before {
+    content:"";position:absolute;pointer-events:none;inset:0;border-radius:inherit;padding:var(--rim);
+    background:conic-gradient(from var(--shine-angle,-38deg),#f2ffffdb,#caecff52 23deg,transparent 62deg,
+      #6a929d13 104deg,#9cc8e63d 145deg,#cbf1ff80 170deg,#9eaacf22 202deg,transparent 252deg,#9eb8c432 315deg,#f2ffffdb);
+    mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+    mask-composite:exclude;opacity:.78;
+  }
+  & :is(#materialPanel,#capturePanel,#brushOptions)::after {
+    content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+    background:radial-gradient(ellipse 108px 76px at var(--shine-x,20%) var(--shine-y,0%),#c6ebff29,transparent);
+    opacity:0;transition:opacity 140ms ease-out;
+  }
+  & :is(#materialPanel,#capturePanel,#brushOptions).glass-lit::after {opacity:1}
+  & :is(#materialPanel,#capturePanel) :is(summary,select,button):focus-visible {outline:2px solid #b5e1fa;outline-offset:1px}
+  & #materialPanel .material-sliders {padding:4px;margin-inline:-4px}
+  & #materialPanel .setting-group {box-sizing:border-box}
+  & #materialPanel .section-moving {overflow:clip}
+  & :is(#materialPanel,#capturePanel,#brushOptions) select:is(:hover,:focus-visible,:active) {
+    outline:0;border-color:#add7ef;
+    box-shadow:inset 0 0 0 1px #bddff4a8,inset 0 1px 4px #f0faff2e;
+  }
+  & :is(#materialPanel,#capturePanel,#brushOptions) select:open {
+    outline:0;border-color:#b1daef;box-shadow:inset 0 0 0 1px #c5e8fbb8;
+  }
+}
+
+@supports (appearance:base-select) {
+  html[data-workspace="front"] :is(#materialPanel,#capturePanel,#brushOptions) select,
+  html[data-workspace="front"] :is(#materialPanel,#capturePanel,#brushOptions) select::picker(select) {appearance:base-select}
+  html[data-workspace="front"] select::picker(select) {
+    color-scheme:dark;scrollbar-color:var(--scroll-thumb) var(--scroll-track);scrollbar-width:thin;
+    margin-block:4px;padding:5px;max-height:42dvh;overflow-y:auto;
+    color:#ecf5ff;background:linear-gradient(145deg,#253343f5,#151c29fa);
+    border:1px solid #8baac2a6;border-radius:10px;box-shadow:inset 0 1px 1px #e8f7ff3b,0 8px 25px #0007;
+    font:700 13px/1.4 var(--viewer-font);
+  }
+  html[data-workspace="front"] :is(#materialPanel,#capturePanel,#brushOptions) option {
+    padding:6px 8px;border-radius:5px;
+  }
+  html[data-workspace="front"] option:checked {background:#506d812e;color:#c9ecff}
+  html[data-workspace="front"] option:hover {background:#91cbf02b}
+  html[data-workspace="front"] optgroup:not(:has(option:not([hidden]))) {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-workspace="front"] {
+    & #materialPanel:not([hidden]) {--panel-entry:-10px;animation:viewer-panel-in 260ms cubic-bezier(.2,.78,.23,1)}
+    & #capturePanel[open] {--panel-entry:12px;animation:viewer-panel-in 260ms cubic-bezier(.2,.78,.23,1)}
+    & #brushOptions:not([hidden]) {transform-origin:50% 100%;animation:viewer-brush-in 210ms ease-out}
+    & select:open::picker(select) {animation:viewer-menu-in 320ms cubic-bezier(.22,.72,.24,1)}
+  }
+  @media(max-width:720px) {
+    html[data-workspace="front"] #materialPanel:not([hidden]) {--panel-entry:14px}
+  }
+}
+@keyframes viewer-panel-in {from {translate:0 var(--panel-entry);opacity:.55}to {translate:0 0;opacity:1}}
+@keyframes viewer-brush-in {from {scale:.97;opacity:.6}to {scale:1;opacity:1}}
+@keyframes viewer-menu-in {from {clip-path:inset(0 0 90% round 10px);opacity:.65}to {clip-path:inset(-30px round 10px);opacity:1}}
+
+#settingsTools .planet-chip {gap:3px}
+.planet-chip::marker {display:none}
+.planet-chip .caret {width:5px;height:5px;border:solid currentColor;border-width:0 1.2px 1.2px 0;transform:translateY(-1px) rotate(45deg)}
+.planet-menu {pointer-events:auto;position:fixed;inset:auto;margin:0;min-width:116px;padding:5px;border:1px solid #c3deee50;border-radius:12px;color:#edf3ff;background:#121d2bf2;box-shadow:0 8px 28px #0006;color-scheme:dark;font:13px/1.4 system-ui,sans-serif}
+.planet-menu label {display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:7px;cursor:pointer}
+.planet-menu label:is(:hover,:focus-within) {background:#d3e9ff18}
+.planet-menu input {margin:0;accent-color:#badff4}
+@media(max-width:600px){
+  #settingsTools,#viewTools {gap:clamp(2px,1vw,6px)}
+  #viewTools {max-width:calc(100vw - 2 * var(--control-width) - 34px)}
+}
+#moonTune[hidden],#restoreMoonTune[hidden],#moonTunePanel[hidden]{display:none!important}
+#moonTunePanel{position:fixed;z-index:28;top:max(75px,calc(env(safe-area-inset-top) + 64px));right:max(14px,env(safe-area-inset-right));box-sizing:border-box;width:min(282px,calc(100vw - 20px));max-height:calc(100dvh - 100px);overflow:auto;padding:12px 15px;border-radius:16px;color:#e3edf4;background:linear-gradient(145deg,#cfebff17,transparent 52%),#101a27ed;border:1px solid #c6e2f052;box-shadow:inset 0 1px 1px #f4fbff36,0 8px 26px #0006;backdrop-filter:blur(14px);font:13px/1.5 system-ui,sans-serif;color-scheme:dark}
+#moonTunePanel header,#moonTunePanel footer,.moon-choice,.moon-pin{display:flex;align-items:center;gap:8px}
+#moonTunePanel header,.moon-choice{justify-content:space-between}
+#moonTunePanel h2{margin:0;font-family:inherit;font-size:14px;font-weight:600;line-height:1.5}
+#moonTunePanel button,#restoreMoonTune,.moon-choice select{color:inherit;font:inherit;cursor:pointer;background:#273444;border:1px solid #bcd2e638;border-radius:7px;padding:4px 8px}
+#moonTunePanel header button{border:0;background:transparent;font-size:20px}
+.moon-choice{margin:8px 0 13px}.moon-choice select{max-width:72%;padding:6px 10px}
+.moon-slider{display:grid;grid-template-columns:5em minmax(40px,1fr) 3.3em;align-items:center;gap:7px;margin:11px 0;font-size:12px}
+.moon-slider input{min-width:0;width:100%;margin:0;accent-color:#b4d8ed}
+.moon-slider output{text-align:right;color:#cbe4f2;font-variant-numeric:tabular-nums}.moon-pin{margin:12px 0;color:#c3d6e0}.moon-pin input{accent-color:#b4d8ed}
+#moonTunePanel footer{justify-content:flex-end;border-top:1px solid #bfd3e22b;padding-top:10px}
+#restoreMoonTune{margin:8px 0}
+@media(max-width:760px){#viewTools{gap:clamp(2px,1vw,8px)}}
+@media(max-width:600px){#moonTunePanel{top:auto;bottom:max(10px,env(safe-area-inset-bottom));right:10px;max-height:42dvh}.moon-slider{margin:7px 0}}
+
+#satellitePaint,#orbitGalleryHits {position:fixed;inset:0;pointer-events:none;z-index:2}
+#orbitGalleryHits {z-index:3}
+.orbitGallery-hit {position:absolute;display:block;margin:0;padding:0;border:0;background:transparent;pointer-events:auto;color:inherit}
+.orbitGallery-hit:focus-visible {outline:1px solid #d7ecff;outline-offset:2px}
+#orbitGalleryPlanetHit {cursor:pointer;touch-action:none;border-radius:50%}
+.orbitGallery-card-hit {cursor:zoom-in;touch-action:manipulation}
